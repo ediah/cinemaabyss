@@ -65,6 +65,13 @@ func main() {
 
 	http.Handle("/api/movies", movieProxy)
 
+	legacy := newProxy(os.Getenv("MONOLITH_URL"))
+
+	http.Handle("/health", legacy)
+	http.Handle("/api/users", legacy)
+	http.Handle("/api/payments", legacy)
+	http.Handle("/api/subscriptions", legacy)
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8000"
