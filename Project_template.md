@@ -357,6 +357,10 @@ minikube tunnel
 https://cinemaabyss.example.com/api/movies
 и приложите скриншот развертывания helm и вывода https://cinemaabyss.example.com/api/movies
 
+![curl](./img4/curl.png)
+![kube](./img4/kube.png)
+![helm](./img4/helm.png)
+
 ## Удаляем все
 
 ```bash

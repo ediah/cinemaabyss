@@ -1,49 +1,64 @@
 @startuml
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
-Person(user, "Пользователь", "")
+Person(user, "Пользователь", "Клиент сервиса Кинобездна")
 
-System_Boundary(system, "Кинобездна") {
-    Container(web, "WEB-интерфейс", "React", "")
-    Container(mobile, "Мобильное приложение", "Kotlin", "")
+System_Boundary(cinemaabyss, "Кинобездна") {
+    Container(web, "WEB-интерфейс", "React", "Веб-клиент")
+    Container(mobile, "Мобильное приложение", "Kotlin", "Мобильный клиент")
 
-    Container_Boundary(userSys, "Управление пользователями") {
-        Container(userApi, "Сервис управления пользователями", "Go", "")
-        ContainerDb(userDb, "База данных пользователей", "PostgreSQL", "Хранит информацию о пользователях")
-    }
+    Container(proxy, "API Gateway / Proxy-сервис", "Go", "Единая точка входа, маршрутизация и фиче-флаги (Strangler Fig)")
 
     Container_Boundary(movieSys, "Управление кино") {
-        Container(movieApi, "Сервис управления кино", "Go", "")
-        ContainerDb(movieDb, "База данных кино", "PostgreSQL", "Хранит информацию о кино")
+        Container(movieApi, "Сервис управления кино", "Go", "Каталог фильмов, метаданные")
+        ContainerDb(movieDb, "БД кино", "PostgreSQL", "Хранит информацию о фильмах")
+    }
+
+    Container_Boundary(userSys, "Управление пользователями") {
+        Container(userApi, "Сервис управления пользователями", "Go", "Профили и аутентификация")
+        ContainerDb(userDb, "БД пользователей", "PostgreSQL", "Хранит информацию о пользователях")
     }
 
     Container_Boundary(paymentSys, "Управление платежами") {
-        Container(paymentApi, "Сервис управления платежами", "Go", "")
-        ContainerDb(paymentDb, "База данных платежей", "PostgreSQL", "Хранит информацию о платежах")
+        Container(paymentApi, "Сервис управления платежами", "Go", "Платежи и транзакции")
+        ContainerDb(paymentDb, "БД платежей", "PostgreSQL", "Хранит информацию о платежах")
     }
 
     Container_Boundary(subscriptionSys, "Управление подписками") {
-        Container(subscriptionApi, "Сервис управления подписками", "Go", "")
-        ContainerDb(subscriptionDb, "База данных подписок", "PostgreSQL", "Хранит информацию о подписках")
+        Container(subscriptionApi, "Сервис управления подписками", "Go", "Тарифы и активные подписки")
+        ContainerDb(subscriptionDb, "БД подписок", "PostgreSQL", "Хранит информацию о подписках")
     }
+
+    Container_Boundary(eventsSys, "Обработка событий") {
+        Container(eventsApi, "Сервис событий (events-service)", "Go", "Приём HTTP-событий, producer/consumer Kafka")
+    }
+
+    ContainerQueue(kafka, "Брокер сообщений", "Kafka", "Асинхронная шина: movie-events, user-events, payment-events")
 }
 
-Rel(user, web, "Взаимодействует с приложением")
-Rel(user, mobile, "Взаимодействует с приложением")
+Rel(user, web, "Использует")
+Rel(user, mobile, "Использует")
 
-Rel(web, userApi, "Управляет пользователями")
-Rel(web, movieApi, "Управляет кино")
-Rel(web, paymentApi, "Управляет платежами")
-Rel(web, subscriptionApi, "Управляет подписками")
+Rel(web, proxy, "Вызывает API", "HTTPS/JSON")
+Rel(mobile, proxy, "Вызывает API", "HTTPS/JSON")
 
-Rel(mobile, userApi, "Управляет пользователями")
-Rel(mobile, movieApi, "Управляет кино")
-Rel(mobile, paymentApi, "Управляет платежами")
-Rel(mobile, subscriptionApi, "Управляет подписками")
+Rel(proxy, movieApi, "Маршрутизирует /api/movies", "HTTP")
+Rel(proxy, userApi, "Маршрутизирует /api/users", "HTTP")
+Rel(proxy, paymentApi, "Маршрутизирует /api/payments", "HTTP")
+Rel(proxy, subscriptionApi, "Маршрутизирует /api/subscriptions", "HTTP")
+Rel(proxy, eventsApi, "Маршрутизирует /api/events", "HTTP")
 
-Rel(userApi, userDb, "Сохраняет данные")
 Rel(movieApi, movieDb, "Сохраняет данные")
+Rel(userApi, userDb, "Сохраняет данные")
 Rel(paymentApi, paymentDb, "Сохраняет данные")
 Rel(subscriptionApi, subscriptionDb, "Сохраняет данные")
+
+Rel(movieApi, kafka, "Публикует movie-events", "async")
+Rel(userApi, kafka, "Публикует user-events", "async")
+Rel(paymentApi, kafka, "Публикует payment-events", "async")
+Rel(subscriptionApi, kafka, "Публикует события подписок", "async")
+
+Rel(kafka, eventsApi, "Доставляет события", "async")
+Rel(eventsApi, kafka, "Публикует события", "async")
 
 @enduml
