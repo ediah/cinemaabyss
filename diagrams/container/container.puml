@@ -1,0 +1,49 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(user, "Пользователь", "")
+
+System_Boundary(system, "Кинобездна") {
+    Container(web, "WEB-интерфейс", "React", "")
+    Container(mobile, "Мобильное приложение", "Kotlin", "")
+
+    Container_Boundary(userSys, "Управление пользователями") {
+        Container(userApi, "Сервис управления пользователями", "Go", "")
+        ContainerDb(userDb, "База данных пользователей", "PostgreSQL", "Хранит информацию о пользователях")
+    }
+
+    Container_Boundary(movieSys, "Управление кино") {
+        Container(movieApi, "Сервис управления кино", "Go", "")
+        ContainerDb(movieDb, "База данных кино", "PostgreSQL", "Хранит информацию о кино")
+    }
+
+    Container_Boundary(paymentSys, "Управление платежами") {
+        Container(paymentApi, "Сервис управления платежами", "Go", "")
+        ContainerDb(paymentDb, "База данных платежей", "PostgreSQL", "Хранит информацию о платежах")
+    }
+
+    Container_Boundary(subscriptionSys, "Управление подписками") {
+        Container(subscriptionApi, "Сервис управления подписками", "Go", "")
+        ContainerDb(subscriptionDb, "База данных подписок", "PostgreSQL", "Хранит информацию о подписках")
+    }
+}
+
+Rel(user, web, "Взаимодействует с приложением")
+Rel(user, mobile, "Взаимодействует с приложением")
+
+Rel(web, userApi, "Управляет пользователями")
+Rel(web, movieApi, "Управляет кино")
+Rel(web, paymentApi, "Управляет платежами")
+Rel(web, subscriptionApi, "Управляет подписками")
+
+Rel(mobile, userApi, "Управляет пользователями")
+Rel(mobile, movieApi, "Управляет кино")
+Rel(mobile, paymentApi, "Управляет платежами")
+Rel(mobile, subscriptionApi, "Управляет подписками")
+
+Rel(userApi, userDb, "Сохраняет данные")
+Rel(movieApi, movieDb, "Сохраняет данные")
+Rel(paymentApi, paymentDb, "Сохраняет данные")
+Rel(subscriptionApi, subscriptionDb, "Сохраняет данные")
+
+@enduml
