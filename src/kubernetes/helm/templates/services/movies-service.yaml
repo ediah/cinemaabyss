@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
       - name: movies-service
-        image: ghcr.io/ediah/cinemaabyss/movies-service:latest
+        image: {{ .Values.moviesService.image.repository }}:{{ .Values.moviesService.image.tag }}
         imagePullPolicy: {{ .Values.moviesService.image.pullPolicy }}
         ports:
         - containerPort: {{ .Values.moviesService.service.targetPort }}

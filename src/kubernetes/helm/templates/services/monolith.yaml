@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
       - name: monolith
-        image: ghcr.io/ediah/cinemaabyss/monolith:latest
+        image: {{ .Values.monolith.image.repository }}:{{ .Values.monolith.image.tag }}
         imagePullPolicy: {{ .Values.monolith.image.pullPolicy }}
         ports:
         - containerPort: {{ .Values.monolith.service.targetPort }}

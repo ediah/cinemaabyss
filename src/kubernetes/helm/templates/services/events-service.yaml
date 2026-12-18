@@ -25,8 +25,8 @@ spec:
     spec:
       containers:
       - name: events-service
-        image: ghcr.io/ediah/cinemaabyss/events-service:latest
-        imagePullPolicy: Always
+        image:  {{ .Values.eventsService.image.repository }}:{{ .Values.eventsService.image.tag }}
+        imagePullPolicy: {{ .Values.eventsService.image.pullPolicy }}
         ports:
         - containerPort: {{ .Values.eventsService.service.targetPort }}
         env:
